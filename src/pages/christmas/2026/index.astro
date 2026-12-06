@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+// ── EDIT THESE ──────────────────────────────────────────────────────
+const year        = '2026';
+const puzzleTitle = 'Christmas Mini Hunt';
+const puzzleDate  = '5th December 2026';
+const winner      = 'Ally';
+
+// SHA-256 of the 3-digit key code, so the answer isn't visible in source
+const answerHash  = 'ca0cec7f60085f0289aaea5cbfbdd84ad2ba05148de121075dab1c636682a566';
+// ────────────────────────────────────────────────────────────────────
+---
+
+<BaseLayout title={`${puzzleTitle} — Christmas ${year}`} section="christmas">
+  <main class="max-w-3xl mx-auto px-6 py-12">
+    <!-- Breadcrumb -->
+    <a href="/christmas" class="text-christmas text-sm font-mono hover:opacity-80 transition-opacity mb-8 inline-block">
+      ← Christmas
+    </a>
+
+    <!-- Puzzle header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="tag bg-christmas/10 text-christmas border border-christmas/30">MINI HUNT</span>
+        <span class="text-text-muted font-mono text-xs">{puzzleDate}</span>
+      </div>
+      <h1 class="pixel-heading text-lg text-christmas glow-red">{puzzleTitle} {year}</h1>
+      <p class="text-text-secondary text-sm mt-3">
+        One puzzle, one 3-digit code. Solved first by <span class="text-christmas font-medium">{winner}</span> 🏆
+      </p>
+    </div>
+
+    <!-- Puzzle image -->
+    <div class="rounded-xl border border-christmas/30 overflow-hidden mb-8">
+      <img
+        src="/christmas/2026/mini-hunt.png"
+        alt="Christmas Mini Hunt puzzle: a timestamp, frequency and location, seven boxes A to G, three equations for S, P and W, and the key code B SPW"
+        class="w-full h-auto block"
+      />
+    </div>
+
+    <!-- Answer input -->
+    <div id="answer-section">
+      <label for="answer-input" class="block text-text-secondary text-sm font-mono mb-2">Key code:</label>
+      <div class="flex gap-3">
+        <input
+          type="text"
+          id="answer-input"
+          inputmode="numeric"
+          maxlength="3"
+          class="flex-1 bg-surface-raised border border-surface-border rounded-lg px-4 py-2.5 text-text-primary font-mono focus:border-christmas/60 focus:outline-none transition-colors"
+          placeholder="000"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <button
+          id="check-btn"
+          class="px-5 py-2.5 rounded-lg bg-christmas/10 text-christmas border border-christmas/40 hover:bg-christmas/20 transition-all font-medium"
+        >
+          Check →
+        </button>
+      </div>
+      <p id="feedback" class="mt-3 text-sm font-mono hidden"></p>
+    </div>
+
+    <!-- Success (hidden until correct) -->
+    <div id="success" class="hidden p-6 rounded-xl border border-christmas/40 bg-christmas/10 text-center mt-6">
+      <p class="text-3xl mb-3">🎄</p>
+      <p class="text-christmas font-bold text-lg mb-2">Correct!</p>
+      <p class="text-text-secondary text-sm">You cracked the code — but {winner} got there first.</p>
+    </div>
+  </main>
+</BaseLayout>
+
+<script define:vars={{ answerHash }}>
+  async function sha256(str) {
+    const buf    = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  document.getElementById('check-btn').addEventListener('click', async () => {
+    const input    = document.getElementById('answer-input').value.trim().toLowerCase();
+    const hash     = await sha256(input);
+    const feedback = document.getElementById('feedback');
+    const success  = document.getElementById('success');
+
+    if (hash === answerHash) {
+      document.getElementById('answer-section').classList.add('hidden');
+      success.classList.remove('hidden');
+    } else {
+      feedback.textContent = '✗ Not quite — try again!';
+      feedback.className   = 'mt-3 text-sm font-mono text-christmas';
+      feedback.classList.remove('hidden');
+    }
+  });
+
+  document.getElementById('answer-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('check-btn').click();
+  });
+</script>

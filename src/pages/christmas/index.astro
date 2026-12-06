@@ -5,6 +5,12 @@ import SectionLayout from '../../layouts/SectionLayout.astro';
 // Each year gets its own entry. Puzzles live as pages under /christmas/[year]/
 // To add a new year's hunt, see _templates/christmas-puzzle.astro
 const hunts = [
+  {
+    year:        '2026',
+    href:        '/christmas/2026',
+    description: 'Mini hunt — one puzzle, one 3-digit code. Won by Ally.',
+    active:      false,
+  },
   // {
   //   year:        '2025',
   //   href:        '/christmas/2025',
@@ -19,6 +25,7 @@ const winners = [
   { year: '2023', name: 'Alex and Caitlin' },
   { year: '2024', name: 'JoJo' },
   { year: '2025', name: 'Chris and Charlotte' },
+  { year: '2026', name: 'Ally' },
 ];
 // ────────────────────────────────────────────────────────────────────────────
 
